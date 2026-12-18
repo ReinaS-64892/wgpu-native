@@ -63,7 +63,7 @@ metal = ["wgc/metal"]
 angle = ["wgc/angle"]
 
 ## Enables the Vulkan backend on Windows, Linux, and Android.
-vulkan = ["wgc/vulkan"]
+vulkan = ["wgc/vulkan", "dep:ash"]
 ## Enables the OpenGL/GLES backend on Windows, Linux, Android.
 gles = ["wgc/gles"]
 
@@ -128,6 +128,9 @@ portable-atomic = ["wgc/portable-atomic"]
 
 [dependencies.wgc]
 workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ash = { version = "0.38", optional = true }
 
 [dependencies.hal]
 workspace = true

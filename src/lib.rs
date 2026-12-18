@@ -38,6 +38,8 @@ use crate::{
 };
 
 pub mod conv;
+#[cfg(all(target_os = "linux", feature = "vulkan"))]
+mod shared;
 pub mod logging;
 pub mod unimplemented;
 pub mod utils;
@@ -1024,6 +1026,9 @@ pub unsafe extern "C" fn wgpuAdapterRequestDevice(
         ),
     };
 
+    #[cfg(all(target_os = "linux", feature = "vulkan"))]
+    let result = shared::request_device(context, adapter_id, &desc);
+    #[cfg(not(all(target_os = "linux", feature = "vulkan")))]
     let result = context.adapter_request_device(adapter_id, &desc, None, None);
     match result {
         Ok((device_id, queue_id)) => {

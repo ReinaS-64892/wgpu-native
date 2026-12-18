@@ -2869,6 +2869,23 @@ extern "C"
         WGPUCooperativeMatrixProperties *propertiesOut,
         size_t propertiesCapacity);
 
+#ifdef __linux__
+    /** Vulkan only. Borrows a matching single-plane DMA-BUF. The descriptor
+     * must specify a single mip, single sample, 2D RGBA8/BGRA8 unorm image
+     * with no view formats. Returns NULL on failure. */
+    WGPUTexture rsDeviceImportDmaBuf(WGPUDevice device,
+        WGPUTextureDescriptor const *descriptor, int fd, uint64_t modifier,
+        uint32_t stride, uint64_t offset);
+
+    /** Serialize with all queue submissions. Use only with a texture imported
+     * on this device. Pass 0 or 1 for begin and initialized. Begin borrows
+     * waitFd (-1 for none) and takes the previous Vulkan release layouts.
+     * End releases TRANSFER_SRC_OPTIMAL to GENERAL and returns an owned sync
+     * FD or -1 if already signaled. Begin returns -1 on success. Errors are -2. */
+    int rsTextureAccess(WGPUDevice device, WGPUTexture texture, uint8_t begin,
+        uint8_t initialized, int32_t oldLayout, int32_t newLayout, int waitFd);
+#endif
+
 #ifdef __cplusplus
 } // extern "C"
 #endif
